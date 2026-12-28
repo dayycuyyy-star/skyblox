@@ -1,0 +1,6 @@
+{
+  "name": "JEY STORE - Top Up Robux Roblox",
+  "description": "Platform top up Robux Roblox via Username & Gift Card termurah, tercepat, dan terpercaya di JEY STORE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

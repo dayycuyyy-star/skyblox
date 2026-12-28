@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #fff5f5;
+    color: #0f172a;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Custom scrollbar - Merah Putih theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fff5f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #ef4444;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #dc2626;
+}
+
+/* Soft Festive Red-White Card */
+.merah-putih-card {
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  box-shadow: 0 10px 30px -10px rgba(220, 38, 38, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+}
+
+/* Falling Snow Animations */
+@keyframes snowfallDown {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-opacity, 0.85);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 28px), 50vh, 0) rotate(180deg);
+    opacity: var(--snow-opacity, 0.85);
+  }
+  90% {
+    opacity: var(--snow-opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 28px) * -0.6), 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation-name: snowfallDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Subtle UI Animations */
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.18s ease-out forwards;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.22s ease-out forwards;
+}
+
+.animate-shake {
+  animation: shake 0.25s ease-in-out;
+}
+
+.animate-floatSlow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 28s linear infinite;
+}
+
+/* Frosted Ice Fishing Winter Animations */
+@keyframes bobberDip {
+  0%, 100% { transform: translateY(0px); }
+  40% { transform: translateY(2.5px); }
+  55% { transform: translateY(0.5px); }
+  70% { transform: translateY(3px); }
+  85% { transform: translateY(-0.5px); }
+}
+
+@keyframes iceRipple {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes rodFlex {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-2.5deg); }
+  70% { transform: rotate(-4deg); }
+  85% { transform: rotate(0.5deg); }
+}
+
+@keyframes fishermanSway {
+  0%, 100% { transform: translate(64px, 22px) rotate(0deg); }
+  50% { transform: translate(64px, 22px) rotate(-1.5deg); }
+}
+
+@keyframes frostSparkle {
+  0%, 100% { transform: scale(0.5); opacity: 0.25; }
+  50% { transform: scale(1.15); opacity: 0.95; }
+}
+
+@keyframes steamPuff {
+  0% { transform: translateY(0px) scale(0.6); opacity: 0.8; }
+  100% { transform: translateY(-14px) scale(1.5); opacity: 0; }
+}
+
+.frost-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, #bae6fd 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  animation: frostSparkle 2.4s ease-in-out infinite;
+}
+
+.animate-bobberDip {
+  animation: bobberDip 2.8s ease-in-out infinite;
+}
+
+.animate-iceRipple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iceRipple 2.4s ease-out infinite;
+}
+
+.animate-rodFlex {
+  animation: rodFlex 2.8s ease-in-out infinite;
+}
+
+.animate-fishermanSway {
+  animation: fishermanSway 3.6s ease-in-out infinite;
+}
+
+.animate-steamPuff {
+  animation: steamPuff 2.6s ease-out infinite;
+}
