@@ -6,7 +6,7 @@ import {
   isAdminPasswordConfigured,
   isAdminRequestAuthenticated,
   verifyAdminPassword,
-} from './adminAuth';
+} from './adminAuth.js';
 import {
   DANA_WEBHOOK_PATH,
   ORDER_EXPIRY_MS,
@@ -22,8 +22,8 @@ import {
   toAdminOrderResponse,
   toPublicOrderResponse,
   verifyDanaWebhookSignature,
-} from './danaQris';
-import type { OrderLegacyStatus, PaymentStatusLabel, ServerOrder } from './danaQris';
+} from './danaQris.js';
+import type { OrderLegacyStatus, PaymentStatusLabel, ServerOrder } from './danaQris.js';
 import {
   appendSetCookie,
   clearCookie,
@@ -37,8 +37,8 @@ import {
   sendHtml,
   sendJson,
   sendMethodNotAllowed,
-} from './httpHelpers';
-import type { RequestLike } from './httpHelpers';
+} from './httpHelpers.js';
+import type { RequestLike } from './httpHelpers.js';
 import {
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SEC,
@@ -52,8 +52,8 @@ import {
   renderOAuthCallbackHtml,
   verifySignedOAuthState,
   verifySignedSessionToken,
-} from './oauthHelpers';
-import type { OAuthProvider, OAuthUserProfile } from './oauthHelpers';
+} from './oauthHelpers.js';
+import type { OAuthProvider, OAuthUserProfile } from './oauthHelpers.js';
 import {
   PersistenceNotConfiguredError,
   claimWebhookEvent,
@@ -62,7 +62,7 @@ import {
   getPersistenceBackend,
   listOrders,
   saveOrder,
-} from './orderStore';
+} from './orderStore.js';
 
 interface ProviderConfig {
   authorizeUrl: string;

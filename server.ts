@@ -21,7 +21,7 @@ import {
   handleGetOrderByInvoice,
   handleHealth,
   handleRobloxAvatar,
-} from './server/routeHandlers';
+} from './server/routeHandlers.js';
 
 const app = express();
 app.set('trust proxy', 1);

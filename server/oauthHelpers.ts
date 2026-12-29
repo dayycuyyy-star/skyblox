@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getAppUrl } from './httpHelpers';
+import { getAppUrl } from './httpHelpers.js';
 
 export type OAuthProvider = 'google' | 'discord';
 

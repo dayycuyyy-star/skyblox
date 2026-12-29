@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import type { RequestLike } from './httpHelpers';
-import { parseCookies } from './httpHelpers';
-import { signPayloadToken, verifyPayloadToken } from './oauthHelpers';
+import type { RequestLike } from './httpHelpers.js';
+import { parseCookies } from './httpHelpers.js';
+import { signPayloadToken, verifyPayloadToken } from './oauthHelpers.js';
 
 export const ADMIN_COOKIE_NAME = 'skyblox_admin_session';
 const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours

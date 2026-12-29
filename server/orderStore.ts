@@ -1,5 +1,5 @@
-import type { ServerOrder } from './danaQris';
-import { isVercelProduction } from './httpHelpers';
+import type { ServerOrder } from './danaQris.js';
+import { isVercelProduction } from './httpHelpers.js';
 
 const ORDERS_INDEX_KEY = 'skyblox:orders:index';
 const ORDER_KEY_PREFIX = 'skyblox:order:';
