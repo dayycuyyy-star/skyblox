@@ -10,6 +10,13 @@ export type OrderLegacyStatus = 'PENDING' | 'PROSES' | 'SUKSES' | 'EXPIRED' | 'F
 
 export type DanaMode = 'production' | 'sandbox' | 'unconfigured';
 
+export type QrisMode = 'static' | 'dynamic';
+
+export const STATIC_QRIS_IMAGE_PATH =
+  '/assets/aistudio/qr_ID1026486235736_28.12.26_1798451531_1798451531712_2b4fdaf6.jpg';
+export const STATIC_QRIS_MERCHANT_NAME = 'Skystore, Sembako';
+export const STATIC_QRIS_NMID = 'ID1026486235736';
+
 export interface ServerOrder {
   invoice: string;
   createdAt: string;
@@ -29,6 +36,8 @@ export interface ServerOrder {
   status: OrderLegacyStatus;
   paymentStatus: PaymentStatusLabel;
   danaMode: DanaMode;
+  qrisMode?: QrisMode;
+  qrisImageUrl?: string;
   danaReferenceNo?: string;
   qrContent?: string | null;
   paidAt?: string;
@@ -75,20 +84,7 @@ export const AUTHORITATIVE_PRODUCTS: readonly CatalogPriceEntry[] = [
 
 export const DANA_WEBHOOK_PATH = '/api/webhooks/dana/qris';
 export const ORDER_EXPIRY_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ORDERS_IN_MEMORY = 5000;
-const MAX_PROCESSED_WEBHOOKS = 10000;
 const MAX_WEBHOOK_SKEW_MS = 5 * 60 * 1000; // 5 minutes
-
-// Global-anchored repository structure.
-// NOTE: Replace this Map with PostgreSQL / Firestore persistence before going live in production
-// so orders survive server restarts and scale across multiple container instances.
-const globalStore = globalThis as typeof globalThis & {
-  __skybloxServerOrders?: Map<string, ServerOrder>;
-  __skybloxProcessedDanaWebhooks?: Set<string>;
-};
-
-const orderStore = (globalStore.__skybloxServerOrders ??= new Map());
-const processedWebhooks = (globalStore.__skybloxProcessedDanaWebhooks ??= new Set());
 
 export function getProductById(productId: string): CatalogPriceEntry | null {
   return AUTHORITATIVE_PRODUCTS.find((p) => p.id === productId) ?? null;
@@ -98,37 +94,6 @@ export function generateUniqueInvoice(): string {
   const randomPart = crypto.randomBytes(3).toString('hex').toUpperCase();
   const timePart = Date.now().toString(36).toUpperCase().slice(-5);
   return `SKY-${timePart}-${randomPart}`;
-}
-
-export function saveServerOrder(order: ServerOrder): void {
-  while (orderStore.size >= MAX_ORDERS_IN_MEMORY) {
-    const oldestKey = orderStore.keys().next().value;
-    if (!oldestKey) break;
-    orderStore.delete(oldestKey);
-  }
-  orderStore.set(order.invoice, order);
-}
-
-export function getServerOrder(invoice: string): ServerOrder | null {
-  const order = orderStore.get(invoice);
-  if (!order) return null;
-
-  // Automatically transition unpaid expired orders
-  if (order.paymentStatus === 'MENUNGGU_PEMBAYARAN' && Date.now() >= order.expiresAt) {
-    order.paymentStatus = 'KEDALUWARSA';
-    order.status = 'EXPIRED';
-  }
-  return order;
-}
-
-export function markWebhookEventProcessed(eventKey: string): boolean {
-  if (processedWebhooks.has(eventKey)) return false;
-  if (processedWebhooks.size >= MAX_PROCESSED_WEBHOOKS) {
-    const oldest = processedWebhooks.values().next().value;
-    if (oldest) processedWebhooks.delete(oldest);
-  }
-  processedWebhooks.add(eventKey);
-  return true;
 }
 
 function getEnvPem(name: string): string {
@@ -307,10 +272,6 @@ export function isTimestampWithinWindow(isoTimestamp: string | undefined): boole
   return Math.abs(Date.now() - ts) <= MAX_WEBHOOK_SKEW_MS;
 }
 
-/**
- * Verifies DANA SNAP BI asymmetric webhook signature (RSA-SHA256).
- * Fails closed whenever DANA_PUBLIC_KEY, signature, or timestamp is missing/invalid.
- */
 export function verifyDanaWebhookSignature(params: {
   method: string;
   endpointPath: string;
@@ -325,8 +286,6 @@ export function verifyDanaWebhookSignature(params: {
 
   try {
     const bodyHash = sha256LowerHex(minifyJson(params.rawBody));
-    // SNAP BI Asymmetric Notify String-to-Sign format:
-    // HTTPMethod + ":" + EndpointPath + ":" + Lowercase(HexEncode(SHA-256(minify(RequestBody)))) + ":" + X-TIMESTAMP
     const stringToSign = `${params.method.toUpperCase()}:${params.endpointPath}:${bodyHash}:${params.timestamp}`;
 
     const verifier = crypto.createVerify('RSA-SHA256');
@@ -378,10 +337,20 @@ export function toPublicOrderResponse(order: ServerOrder) {
     status: order.status,
     paymentStatus: order.paymentStatus,
     danaMode: order.danaMode,
+    qrisMode: order.qrisMode ?? (order.qrContent ? 'dynamic' : 'static'),
+    qrisImageUrl: order.qrisImageUrl ?? STATIC_QRIS_IMAGE_PATH,
     danaReferenceNo: order.danaReferenceNo,
     qrContent: order.qrContent ?? null,
     paidAt: order.paidAt,
     ageGroup: order.ageGroup,
     adminNote: order.adminNote,
+  };
+}
+
+export function toAdminOrderResponse(order: ServerOrder) {
+  return {
+    ...toPublicOrderResponse(order),
+    whatsapp: order.whatsapp,
+    twoFactorConfirmed: order.twoFactorConfirmed,
   };
 }

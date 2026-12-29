@@ -1,8 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Users,
   Search,
-  Filter,
   CheckCircle2,
   Clock,
   MessageCircle,
@@ -14,73 +13,261 @@ import {
   ArrowLeft,
   DollarSign,
   AlertCircle,
-  TrendingUp,
-  UserCheck,
-  Phone,
   Copy,
   Check,
-  Plus,
   Lock,
   Eye,
   EyeOff,
   ShieldCheck,
-  LogOut
+  LogOut,
+  Loader2,
+  Database,
 } from 'lucide-react';
 import { OrderRecord } from '../types/store';
-import { formatRupiah } from '../data/robuxData';
+import { formatRupiah, PAYMENT_GROUPS } from '../data/robuxData';
 import { ProductCatalog } from '../data/productCatalog';
 import { AdminPriceManager } from './AdminPriceManager';
 
 interface AdminBuyersDashboardProps {
-  orders: OrderRecord[];
-  onUpdateOrderStatus: (invoice: string, newStatus: OrderRecord['status']) => void;
-  onDeleteOrder: (invoice: string) => void;
   onBackToStore: () => void;
   catalog: ProductCatalog;
   onUpdateCatalog: (newCatalog: ProductCatalog) => void;
   onResetCatalog: () => void;
 }
 
+interface AdminApiOrder {
+  invoice: string;
+  createdAt: string;
+  expiresAt: number;
+  productId: string;
+  productName: string;
+  amountUnits: number;
+  category: 'via_username' | 'gift_card';
+  paymentMethodId: 'qris' | 'gopay' | 'dana';
+  username: string;
+  whatsapp: string;
+  subtotal: number;
+  fee: number;
+  total: number;
+  status: OrderRecord['status'];
+  paymentStatus: OrderRecord['paymentStatus'];
+  danaMode: OrderRecord['danaMode'];
+  qrisMode?: OrderRecord['qrisMode'];
+  qrisImageUrl?: string;
+  danaReferenceNo?: string;
+  paidAt?: string;
+  ageGroup?: OrderRecord['ageGroup'];
+  adminNote?: string;
+  twoFactorConfirmed?: boolean;
+}
+
+function mapAdminApiOrder(o: AdminApiOrder): OrderRecord {
+  const paymentItem =
+    o.paymentMethodId === 'gopay' || o.paymentMethodId === 'dana'
+      ? PAYMENT_GROUPS[1].items[0]
+      : PAYMENT_GROUPS[0].items[0];
+  return {
+    invoice: o.invoice,
+    createdAt: o.createdAt,
+    expiresAt: o.expiresAt,
+    username: o.username,
+    whatsapp: o.whatsapp || '',
+    product: {
+      id: o.productId,
+      name: o.productName,
+      amount: o.amountUnits,
+      basePrice: o.subtotal,
+      category: o.category,
+    },
+    payment: paymentItem,
+    subtotal: o.subtotal,
+    fee: o.fee,
+    total: o.total,
+    status: o.status,
+    paymentStatus: o.paymentStatus,
+    danaMode: o.danaMode,
+    qrisMode: o.qrisMode,
+    qrisImageUrl: o.qrisImageUrl,
+    danaReferenceNo: o.danaReferenceNo,
+    paidAt: o.paidAt,
+    game: 'roblox',
+    ageGroup: o.ageGroup,
+    adminNote: o.adminNote,
+    twoFactorConfirmed: o.twoFactorConfirmed,
+  };
+}
+
 export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
-  orders,
-  onUpdateOrderStatus,
-  onDeleteOrder,
   onBackToStore,
   catalog,
   onUpdateCatalog,
   onResetCatalog,
 }) => {
-  // Active Tab: 'orders' | 'pricing'
   const [adminTab, setAdminTab] = useState<'orders' | 'pricing'>('orders');
 
-  // Password protection state
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem('jeystore_admin_auth') === 'true';
-  });
+  // Server-verified session state (no hardcoded password in frontend code)
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
+  // Persisted orders from backend
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [storageMode, setStorageMode] = useState<string | null>(null);
+  const [busyInvoice, setBusyInvoice] = useState<string | null>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PROSES' | 'SUKSES' | 'PENDING'>('ALL');
-  const [methodFilter, setMethodFilter] = useState<'ALL' | 'qris' | 'dana'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'PROSES' | 'SUKSES'>('ALL');
+  const [methodFilter, setMethodFilter] = useState<'ALL' | 'qris' | 'gopay'>('ALL');
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const fetchOrders = useCallback(async () => {
+    setIsLoadingOrders(true);
+    setOrdersError(null);
+    try {
+      const res = await fetch('/api/admin/orders', { credentials: 'include' });
+      const data = (await res.json()) as {
+        orders?: AdminApiOrder[];
+        storageMode?: string;
+        error?: string;
+      };
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        setOrders([]);
+        return;
+      }
+      if (!res.ok) {
+        setOrdersError(data.error || 'Gagal memuat pesanan dari server.');
+        return;
+      }
+      setOrders((data.orders || []).map(mapAdminApiOrder));
+      setStorageMode(data.storageMode || null);
+    } catch {
+      setOrdersError('Gagal menghubungi server untuk memuat data pesanan.');
+    } finally {
+      setIsLoadingOrders(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/session', { credentials: 'include' });
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          persistence?: string;
+        };
+        if (!active) return;
+        setStorageMode(data.persistence || null);
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+          await fetchOrders();
+        }
+      } catch {
+        // stay locked
+      } finally {
+        if (active) setIsCheckingSession(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [fetchOrders]);
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === 'Kopimanis') {
-      sessionStorage.setItem('jeystore_admin_auth', 'true');
+    if (!passwordInput.trim()) return;
+    setIsLoggingIn(true);
+    setLoginError(null);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ password: passwordInput }),
+      });
+      const data = (await res.json()) as { authenticated?: boolean; error?: string };
+      if (!res.ok || !data.authenticated) {
+        setLoginError(data.error || 'Kata sandi salah! Akses ditolak.');
+        return;
+      }
       setIsAuthenticated(true);
-      setLoginError(null);
-    } else {
-      setLoginError('Kata sandi salah! Akses ditolak.');
+      setPasswordInput('');
+      await fetchOrders();
+    } catch {
+      setLoginError('Gagal menghubungi server autentikasi.');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
-  const handleLogoutAdmin = () => {
-    sessionStorage.removeItem('jeystore_admin_auth');
+  const handleLogoutAdmin = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
+    } catch {
+      // ignore
+    }
     setIsAuthenticated(false);
+    setOrders([]);
     setPasswordInput('');
+  };
+
+  const handleUpdateOrderStatus = async (invoice: string, newStatus: OrderRecord['status']) => {
+    setBusyInvoice(invoice);
+    setOrdersError(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(invoice)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = (await res.json()) as { order?: AdminApiOrder; error?: string };
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
+      if (!res.ok || !data.order) {
+        setOrdersError(data.error || 'Gagal memperbarui status pesanan.');
+        return;
+      }
+      const mapped = mapAdminApiOrder(data.order);
+      setOrders((prev) => prev.map((o) => (o.invoice === invoice ? mapped : o)));
+    } catch {
+      setOrdersError('Gagal menghubungi server saat memperbarui status.');
+    } finally {
+      setBusyInvoice(null);
+    }
+  };
+
+  const handleDeleteOrder = async (invoice: string) => {
+    setBusyInvoice(invoice);
+    setOrdersError(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(invoice)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const data = (await res.json()) as { error?: string };
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
+      if (!res.ok) {
+        setOrdersError(data.error || 'Gagal menghapus pesanan.');
+        return;
+      }
+      setOrders((prev) => prev.filter((o) => o.invoice !== invoice));
+    } catch {
+      setOrdersError('Gagal menghubungi server saat menghapus pesanan.');
+    } finally {
+      setBusyInvoice(null);
+    }
   };
 
   const copyToClipboard = (text: string, id: string) => {
@@ -89,15 +276,19 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
     setTimeout(() => setCopiedText(null), 1800);
   };
 
-  // Metrics
   const metrics = useMemo(() => {
-    const totalRevenue = orders.reduce((sum, o) => sum + (o.status !== 'EXPIRED' ? o.total : 0), 0);
+    const totalRevenue = orders.reduce(
+      (sum, o) => sum + (o.status === 'PROSES' || o.status === 'SUKSES' ? o.total : 0),
+      0
+    );
+    const pending = orders.filter((o) => o.status === 'PENDING').length;
     const inProcess = orders.filter((o) => o.status === 'PROSES').length;
     const completed = orders.filter((o) => o.status === 'SUKSES').length;
     const totalBuyers = new Set(orders.map((o) => o.username.toLowerCase())).size;
 
     return {
       totalRevenue,
+      pending,
       inProcess,
       completed,
       totalOrders: orders.length,
@@ -105,7 +296,6 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
     };
   }, [orders]);
 
-  // Filtered orders
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const q = searchQuery.toLowerCase().trim();
@@ -120,16 +310,20 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
 
       const matchMethod =
         methodFilter === 'ALL' ||
-        (methodFilter === 'dana' && order.payment.id === 'dana') ||
-        (methodFilter === 'qris' && order.payment.id !== 'dana');
+        (methodFilter === 'gopay' &&
+          (order.payment.id === 'gopay' || order.payment.id === 'dana')) ||
+        (methodFilter === 'qris' &&
+          order.payment.id !== 'gopay' &&
+          order.payment.id !== 'dana');
 
       return matchSearch && matchStatus && matchMethod;
     });
   }, [orders, searchQuery, statusFilter, methodFilter]);
 
-  // Export to CSV
   const handleExportCSV = () => {
-    const headers = ['Invoice,Tanggal,Username Roblox,No WhatsApp,Nominal Robux,Metode Bayar,Total (Rp),Status'];
+    const headers = [
+      'Invoice,Tanggal,Username Roblox,No WhatsApp,Nominal Robux,Metode Bayar,Total (Rp),Status',
+    ];
     const rows = orders.map((o) =>
       [
         o.invoice,
@@ -147,7 +341,10 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `data-pembeli-skyblox-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute(
+      'download',
+      `data-pembeli-skyblox-${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -157,7 +354,7 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
     switch (status) {
       case 'PROSES':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
             <RefreshCw className="w-3 h-3 animate-spin text-amber-600" />
             <span>Sedang Diproses</span>
           </span>
@@ -180,23 +377,33 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
             <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
-            <span>Kadaluarsa</span>
+            <span>Kedaluwarsa</span>
           </span>
         );
     }
   };
 
-  // PASSWORD LOCK SCREEN IF NOT AUTHENTICATED
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 text-white">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Loader2 className="w-5 h-5 animate-spin text-sky-400" />
+          <span>Memeriksa sesi admin...</span>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 text-center animate-scaleUp">
-          <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+          <div className="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
             <Lock className="w-8 h-8" />
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Akses Khusus Pemilik Toko</span>
             </div>
@@ -204,7 +411,7 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
               Data Pembeli Skyblox
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-              Halaman ini diproteksi. Masukkan kata sandi admin untuk melihat data transaksi dan nomor pembeli.
+              Autentikasi diverifikasi di server. Masukkan kata sandi admin untuk melihat dan mengelola pesanan pembeli.
             </p>
           </div>
 
@@ -223,7 +430,7 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
                     if (loginError) setLoginError(null);
                   }}
                   autoFocus
-                  className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-hidden focus:border-red-500 focus:bg-white transition-all font-mono"
+                  className="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-hidden focus:border-sky-500 focus:bg-white transition-all font-mono"
                 />
                 <button
                   type="button"
@@ -236,17 +443,25 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
             </div>
 
             {loginError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-bold rounded-xl flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
                 <span>{loginError}</span>
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm shadow-md shadow-red-500/20 transition-all cursor-pointer"
+              disabled={isLoggingIn}
+              className="w-full py-3.5 bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white rounded-xl font-bold text-sm shadow-md shadow-sky-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              Buka Data Pembeli
+              {isLoggingIn ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Memverifikasi...</span>
+                </>
+              ) : (
+                <span>Buka Data Pembeli</span>
+              )}
             </button>
           </form>
 
@@ -265,14 +480,13 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
     );
   }
 
-  // AUTHENTICATED ADMIN DASHBOARD
   return (
     <div className="min-h-screen bg-slate-50 pb-16">
-      {/* Top Admin Header */}
       <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={onBackToStore}
               className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -283,7 +497,7 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-display font-black text-lg text-white">Skyblox</span>
-                <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                <span className="bg-sky-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
                   Admin Panel
                 </span>
               </div>
@@ -293,16 +507,28 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              onClick={fetchOrders}
+              disabled={isLoadingOrders}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-700"
+              title="Muat ulang data dari server"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOrders ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Muat Ulang</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleExportCSV}
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Unduh Rekap CSV</span>
-              <span className="sm:hidden">Unduh</span>
+              <span className="sm:hidden">CSV</span>
             </button>
 
-            {/* Lock / Logout Admin Button */}
             <button
+              type="button"
               onClick={handleLogoutAdmin}
               className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-700"
               title="Kunci kembali data pembeli"
@@ -314,7 +540,6 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
         </div>
       </header>
 
-      {/* Sub-header Navigation Tabs: Pesanan & Pembeli vs Setting Harga Diamond & Robux */}
       <div className="bg-slate-900 border-b border-slate-800 px-4 sticky top-16 z-20">
         <div className="max-w-6xl mx-auto flex items-center gap-3 overflow-x-auto scrollbar-none">
           <button
@@ -322,11 +547,11 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
             onClick={() => setAdminTab('orders')}
             className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
               adminTab === 'orders'
-                ? 'border-red-500 text-white font-black'
+                ? 'border-sky-400 text-white font-black'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Users className="w-4 h-4 text-red-500" />
+            <Users className="w-4 h-4 text-sky-400" />
             <span>Data Pembeli & Transaksi ({orders.length})</span>
           </button>
 
@@ -341,9 +566,6 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
           >
             <DollarSign className="w-4 h-4 text-cyan-400" />
             <span>⚙️ Atur Harga Robux &amp; Gift Card (Admin Only)</span>
-            <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[9px] font-black px-1.5 py-0.2 rounded uppercase">
-              AKTIF
-            </span>
           </button>
         </div>
       </div>
@@ -357,338 +579,434 @@ export const AdminBuyersDashboard: React.FC<AdminBuyersDashboardProps> = ({
           />
         ) : (
           <>
+            {storageMode === 'unconfigured_production' && (
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2.5">
+                <Database className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                <span>
+                  Database persisten belum dikonfigurasi di Vercel. Tambahkan{' '}
+                  <code className="font-mono font-bold">UPSTASH_REDIS_REST_URL</code> dan{' '}
+                  <code className="font-mono font-bold">UPSTASH_REDIS_REST_TOKEN</code> (atau Vercel Upstash/KV) di Environment Variables agar invoice tersimpan permanen.
+                </span>
+              </div>
+            )}
+
+            {ordersError && (
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                <span>{ordersError}</span>
+              </div>
+            )}
+
             {/* Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <ShoppingBag className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="text-xs font-medium text-slate-500 block">Total Pesanan</span>
-              <span className="text-xl sm:text-2xl font-black text-slate-900">{metrics.totalOrders}</span>
-              <span className="text-[11px] text-slate-400 block mt-0.5">{metrics.totalBuyers} username pembeli</span>
-            </div>
-          </div>
-
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <RefreshCw className="w-6 h-6 animate-spin" />
-            </div>
-            <div>
-              <span className="text-xs font-medium text-slate-500 block">Perlu Diproses</span>
-              <span className="text-xl sm:text-2xl font-black text-amber-600">{metrics.inProcess}</span>
-              <span className="text-[11px] text-amber-700 block mt-0.5">Harus dikirim Robux</span>
-            </div>
-          </div>
-
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="text-xs font-medium text-slate-500 block">Pesanan Selesai</span>
-              <span className="text-xl sm:text-2xl font-black text-emerald-600">{metrics.completed}</span>
-              <span className="text-[11px] text-emerald-700 block mt-0.5">Sukses terkirim</span>
-            </div>
-          </div>
-
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-              <DollarSign className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="text-xs font-medium text-slate-500 block">Total Omzet Penjualan</span>
-              <span className="text-lg sm:text-xl font-black text-slate-900 truncate block">
-                {formatRupiah(metrics.totalRevenue)}
-              </span>
-              <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">Saldo Masuk</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Filters and Search Bar */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Cari nama username Roblox, No WhatsApp, atau Invoice..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-red-500 focus:bg-white transition-all"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="text-xs text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 font-bold"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            {/* Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-                <button
-                  onClick={() => setStatusFilter('ALL')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    statusFilter === 'ALL' ? 'bg-white shadow-xs text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Semua ({orders.length})
-                </button>
-                <button
-                  onClick={() => setStatusFilter('PROSES')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    statusFilter === 'PROSES' ? 'bg-amber-500 text-white font-bold' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Diproses ({metrics.inProcess})
-                </button>
-                <button
-                  onClick={() => setStatusFilter('SUKSES')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    statusFilter === 'SUKSES' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Selesai ({metrics.completed})
-                </button>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-slate-500 block">Total Pesanan</span>
+                  <span className="text-xl sm:text-2xl font-black text-slate-900">
+                    {metrics.totalOrders}
+                  </span>
+                  <span className="text-[11px] text-slate-400 block mt-0.5">
+                    {metrics.totalBuyers} username pembeli
+                  </span>
+                </div>
               </div>
 
-              {/* Payment filter */}
-              <select
-                value={methodFilter}
-                onChange={(e) => setMethodFilter(e.target.value as any)}
-                className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-semibold focus:outline-hidden focus:border-red-500"
-              >
-                <option value="ALL">Semua Pembayaran</option>
-                <option value="qris">QRIS Saja</option>
-                <option value="dana">DANA Saja</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Table of Orders */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-red-600" />
-              <h2 className="font-extrabold text-sm sm:text-base text-slate-900">
-                Daftar Orang yang Beli ({filteredOrders.length} Pesanan)
-              </h2>
-            </div>
-            <span className="text-xs text-slate-500">
-              Data tersimpan otomatis di sistem Skyblox
-            </span>
-          </div>
-
-          {filteredOrders.length === 0 ? (
-            <div className="p-12 text-center space-y-3">
-              <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
-                <Search className="w-6 h-6" />
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                  <Clock className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-slate-500 block">Menunggu Bayar</span>
+                  <span className="text-xl sm:text-2xl font-black text-slate-800">
+                    {metrics.pending}
+                  </span>
+                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                    {metrics.inProcess} sedang diproses
+                  </span>
+                </div>
               </div>
-              <p className="text-sm font-bold text-slate-700">Tidak ada data pembeli yang cocok</p>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                Coba sesuaikan kata kunci pencarian atau ganti filter status di atas.
-              </p>
+
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-slate-500 block">Pesanan Selesai</span>
+                  <span className="text-xl sm:text-2xl font-black text-emerald-600">
+                    {metrics.completed}
+                  </span>
+                  <span className="text-[11px] text-emerald-700 block mt-0.5">Sukses terkirim</span>
+                </div>
+              </div>
+
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <DollarSign className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-slate-500 block">Omzet Terkonfirmasi</span>
+                  <span className="text-lg sm:text-xl font-black text-slate-900 truncate block">
+                    {formatRupiah(metrics.totalRevenue)}
+                  </span>
+                  <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">
+                    Proses + Selesai
+                  </span>
+                </div>
+              </div>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50/80 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
-                  <tr>
-                    <th className="py-3 px-4">Invoice & Waktu</th>
-                    <th className="py-3 px-4">Username Roblox</th>
-                    <th className="py-3 px-4">No. WhatsApp</th>
-                    <th className="py-3 px-4">Item & Nominal</th>
-                    <th className="py-3 px-4">Metode & Total</th>
-                    <th className="py-3 px-4">Status Pesanan</th>
-                    <th className="py-3 px-4 text-center">Tindakan Admin</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredOrders.map((order) => {
-                    const cleanPhone = order.whatsapp.replace(/\D/g, '');
-                    const waFormatted = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
-                    const waMessage = encodeURIComponent(
-                      `Halo kak ${order.username}! Saya dari Admin Skyblox mengenai pesanan Roblox ${order.product.name} (Invoice: ${order.invoice}). `
-                    );
 
-                    return (
-                      <tr key={order.invoice} className="hover:bg-slate-50/70 transition-colors">
-                        {/* Invoice & Time */}
-                        <td className="py-3.5 px-4 font-mono">
-                          <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                            <span>{order.invoice}</span>
-                            <button
-                              onClick={() => copyToClipboard(order.invoice, `inv-${order.invoice}`)}
-                              className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                              title="Salin No. Invoice"
-                            >
-                              {copiedText === `inv-${order.invoice}` ? (
-                                <Check className="w-3 h-3 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                            </button>
-                          </div>
-                          <span className="text-[11px] text-slate-500 block mt-0.5">{order.createdAt}</span>
-                        </td>
+            {/* Filters and Search Bar */}
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Cari nama username Roblox, No WhatsApp, atau Invoice..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:border-sky-500 focus:bg-white transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="text-xs text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 font-bold cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
 
-                        {/* Username Roblox */}
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-black bg-black text-white px-1.5 py-0.5 rounded">
-                              RBX
-                            </span>
-                            <span className="font-extrabold bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200">
-                              {order.username}
-                            </span>
-                            <button
-                              onClick={() => copyToClipboard(order.username, `user-${order.invoice}`)}
-                              className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                              title="Salin Username Pembeli"
-                            >
-                              {copiedText === `user-${order.invoice}` ? (
-                                <Check className="w-3 h-3 text-emerald-600" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                            </button>
-                          </div>
-                          <div className="flex items-center gap-2 flex-wrap mt-1">
-                            <a
-                              href={`https://www.roblox.com/search/users?keyword=${encodeURIComponent(order.username)}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-[10px] text-blue-600 hover:underline flex items-center gap-0.5"
-                            >
-                              <span>Cek Profil Roblox</span>
-                              <ExternalLink className="w-2.5 h-2.5" />
-                            </a>
-                            {order.ageGroup && (
-                              <span
-                                className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
-                                  order.ageGroup === '18_plus'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                }`}
-                              >
-                                {order.ageGroup === '18_plus' ? '18+ Instan' : '< 18 Thn'}
-                              </span>
-                            )}
-                          </div>
-                          {order.adminNote && (
-                            <p className="text-[10px] text-slate-500 mt-1 italic max-w-[200px] truncate" title={order.adminNote}>
-                              Catatan: {order.adminNote}
-                            </p>
-                          )}
-                        </td>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter('ALL')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                        statusFilter === 'ALL'
+                          ? 'bg-white shadow-xs text-slate-900 font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Semua ({orders.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter('PENDING')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                        statusFilter === 'PENDING'
+                          ? 'bg-slate-700 text-white font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Pending ({metrics.pending})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter('PROSES')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                        statusFilter === 'PROSES'
+                          ? 'bg-amber-500 text-white font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Diproses ({metrics.inProcess})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatusFilter('SUKSES')}
+                      className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                        statusFilter === 'SUKSES'
+                          ? 'bg-emerald-600 text-white font-bold'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Selesai ({metrics.completed})
+                    </button>
+                  </div>
 
-                        {/* WhatsApp */}
-                        <td className="py-3.5 px-4">
-                          {order.whatsapp ? (
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-1 font-mono text-slate-700 font-semibold">
-                                <span>{order.whatsapp}</span>
+                  <select
+                    value={methodFilter}
+                    onChange={(e) => setMethodFilter(e.target.value as 'ALL' | 'qris' | 'gopay')}
+                    className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-semibold focus:outline-hidden focus:border-sky-500"
+                  >
+                    <option value="ALL">Semua Pembayaran</option>
+                    <option value="qris">QRIS Statis</option>
+                    <option value="gopay">GoPay</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Table of Orders */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-sky-600" />
+                  <h2 className="font-extrabold text-sm sm:text-base text-slate-900">
+                    Daftar Pesanan ({filteredOrders.length})
+                  </h2>
+                </div>
+                <span className="text-xs text-slate-500">
+                  {storageMode === 'upstash_redis'
+                    ? 'Database permanen aktif'
+                    : storageMode === 'memory_dev_only'
+                      ? 'Mode dev lokal'
+                      : 'Sumber: server'}
+                </span>
+              </div>
+
+              {isLoadingOrders && orders.length === 0 ? (
+                <div className="p-12 text-center space-y-2 text-slate-500">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-sky-500" />
+                  <p className="text-xs font-semibold">Memuat data pesanan dari server...</p>
+                </div>
+              ) : filteredOrders.length === 0 ? (
+                <div className="p-12 text-center space-y-3">
+                  <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+                    <Search className="w-6 h-6" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-700">Belum ada data pesanan</p>
+                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                    Pesanan baru dari pembeli akan otomatis muncul di sini.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead className="bg-slate-50/80 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
+                      <tr>
+                        <th className="py-3 px-4">Invoice & Waktu</th>
+                        <th className="py-3 px-4">Username Roblox</th>
+                        <th className="py-3 px-4">No. WhatsApp</th>
+                        <th className="py-3 px-4">Item & Nominal</th>
+                        <th className="py-3 px-4">Metode & Total</th>
+                        <th className="py-3 px-4">Status Pesanan</th>
+                        <th className="py-3 px-4 text-center">Tindakan Admin</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredOrders.map((order) => {
+                        const cleanPhone = order.whatsapp.replace(/\D/g, '');
+                        const waFormatted = cleanPhone.startsWith('0')
+                          ? '62' + cleanPhone.slice(1)
+                          : cleanPhone;
+                        const waMessage = encodeURIComponent(
+                          `Halo kak ${order.username}! Saya dari Admin Skyblox mengenai pesanan Roblox ${order.product.name} (Invoice: ${order.invoice}). `
+                        );
+                        const isBusy = busyInvoice === order.invoice;
+
+                        return (
+                          <tr key={order.invoice} className="hover:bg-slate-50/70 transition-colors">
+                            <td className="py-3.5 px-4 font-mono">
+                              <div className="flex items-center gap-1.5 font-bold text-slate-900">
+                                <span>{order.invoice}</span>
                                 <button
-                                  onClick={() => copyToClipboard(order.whatsapp, `wa-${order.invoice}`)}
-                                  className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                                  type="button"
+                                  onClick={() =>
+                                    copyToClipboard(order.invoice, `inv-${order.invoice}`)
+                                  }
+                                  className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                                  title="Salin No. Invoice"
                                 >
-                                  {copiedText === `wa-${order.invoice}` ? (
+                                  {copiedText === `inv-${order.invoice}` ? (
                                     <Check className="w-3 h-3 text-emerald-600" />
                                   ) : (
                                     <Copy className="w-3 h-3" />
                                   )}
                                 </button>
                               </div>
-                              <a
-                                href={`https://wa.me/${waFormatted}?text=${waMessage}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 transition-colors"
-                              >
-                                <MessageCircle className="w-3 h-3" />
-                                <span>Chat WA Pembeli</span>
-                              </a>
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 text-xs italic">-</span>
-                          )}
-                        </td>
+                              <span className="text-[11px] text-slate-500 block mt-0.5">
+                                {order.createdAt}
+                              </span>
+                            </td>
 
-                        {/* Product */}
-                        <td className="py-3.5 px-4">
-                          <span className="font-extrabold text-slate-900 block">{order.product.name}</span>
-                          <span className="text-[11px] text-slate-500">
-                            {order.product.category === 'via_username' ? 'Via Username Roblox' : 'Gift Card Digital'}
-                          </span>
-                        </td>
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-black bg-black text-white px-1.5 py-0.5 rounded">
+                                  RBX
+                                </span>
+                                <span className="font-extrabold bg-sky-50 text-sky-700 px-2 py-0.5 rounded border border-sky-200">
+                                  {order.username}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyToClipboard(order.username, `user-${order.invoice}`)
+                                  }
+                                  className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                                  title="Salin Username Pembeli"
+                                >
+                                  {copiedText === `user-${order.invoice}` ? (
+                                    <Check className="w-3 h-3 text-emerald-600" />
+                                  ) : (
+                                    <Copy className="w-3 h-3" />
+                                  )}
+                                </button>
+                              </div>
+                              <div className="flex items-center gap-2 flex-wrap mt-1">
+                                <a
+                                  href={`https://www.roblox.com/search/users?keyword=${encodeURIComponent(order.username)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-[10px] text-blue-600 hover:underline flex items-center gap-0.5"
+                                >
+                                  <span>Cek Profil Roblox</span>
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                                {order.ageGroup && (
+                                  <span
+                                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                                      order.ageGroup === '18_plus'
+                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    }`}
+                                  >
+                                    {order.ageGroup === '18_plus' ? '18+ Instan' : '< 18 Thn'}
+                                  </span>
+                                )}
+                              </div>
+                              {order.adminNote && (
+                                <p
+                                  className="text-[10px] text-slate-500 mt-1 italic max-w-[200px] truncate"
+                                  title={order.adminNote}
+                                >
+                                  Catatan: {order.adminNote}
+                                </p>
+                              )}
+                            </td>
 
-                        {/* Payment & Total */}
-                        <td className="py-3.5 px-4">
-                          <span className="font-extrabold text-blue-600 block tabular-nums">
-                            {formatRupiah(order.total)}
-                          </span>
-                          <span className="text-[11px] text-slate-600 font-medium">
-                            {order.payment.name}
-                          </span>
-                        </td>
+                            <td className="py-3.5 px-4">
+                              {order.whatsapp ? (
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center gap-1 font-mono text-slate-700 font-semibold">
+                                    <span>{order.whatsapp}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        copyToClipboard(order.whatsapp, `wa-${order.invoice}`)
+                                      }
+                                      className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                                    >
+                                      {copiedText === `wa-${order.invoice}` ? (
+                                        <Check className="w-3 h-3 text-emerald-600" />
+                                      ) : (
+                                        <Copy className="w-3 h-3" />
+                                      )}
+                                    </button>
+                                  </div>
+                                  <a
+                                    href={`https://wa.me/${waFormatted}?text=${waMessage}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 transition-colors"
+                                  >
+                                    <MessageCircle className="w-3 h-3" />
+                                    <span>Chat WA Pembeli</span>
+                                  </a>
+                                </div>
+                              ) : (
+                                <span className="text-slate-400 text-xs italic">-</span>
+                              )}
+                            </td>
 
-                        {/* Status */}
-                        <td className="py-3.5 px-4">
-                          {getStatusBadge(order.status)}
-                        </td>
+                            <td className="py-3.5 px-4">
+                              <span className="font-extrabold text-slate-900 block">
+                                {order.product.name}
+                              </span>
+                              <span className="text-[11px] text-slate-500">
+                                {order.product.category === 'via_username'
+                                  ? 'Via Username Roblox'
+                                  : 'Gift Card Digital'}
+                              </span>
+                            </td>
 
-                        {/* Actions */}
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center justify-center gap-1.5">
-                            {order.status === 'PROSES' ? (
-                              <button
-                                onClick={() => onUpdateOrderStatus(order.invoice, 'SUKSES')}
-                                className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
-                                title="Tandai Robux sudah sukses dikirim ke akun pembeli"
-                              >
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Selesai Kirim</span>
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => onUpdateOrderStatus(order.invoice, 'PROSES')}
-                                className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
-                                title="Ubah kembali status ke Sedang Diproses"
-                              >
-                                <RefreshCw className="w-3.5 h-3.5" />
-                                <span>Proses Ulang</span>
-                              </button>
-                            )}
+                            <td className="py-3.5 px-4">
+                              <span className="font-extrabold text-blue-600 block tabular-nums">
+                                {formatRupiah(order.total)}
+                              </span>
+                              <span className="text-[11px] text-slate-600 font-medium">
+                                {order.payment.name}
+                              </span>
+                            </td>
 
-                            <button
-                              onClick={() => {
-                                if (window.confirm(`Hapus data pesanan ${order.invoice} (${order.username})?`)) {
-                                  onDeleteOrder(order.invoice);
-                                }
-                              }}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                              title="Hapus riwayat ini"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                            <td className="py-3.5 px-4">{getStatusBadge(order.status)}</td>
+
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center justify-center gap-1.5">
+                                {order.status === 'PENDING' ? (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleUpdateOrderStatus(order.invoice, 'PROSES')
+                                    }
+                                    className="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                                    title="Konfirmasi pembayaran masuk & mulai proses"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Konfirmasi Bayar</span>
+                                  </button>
+                                ) : order.status === 'PROSES' ? (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleUpdateOrderStatus(order.invoice, 'SUKSES')
+                                    }
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                                    title="Tandai Robux sudah sukses dikirim ke akun pembeli"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Selesai Kirim</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleUpdateOrderStatus(order.invoice, 'PROSES')
+                                    }
+                                    className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-xs cursor-pointer"
+                                    title="Ubah kembali status ke Sedang Diproses"
+                                  >
+                                    <RefreshCw className="w-3.5 h-3.5" />
+                                    <span>Proses Ulang</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => {
+                                    if (
+                                      window.confirm(
+                                        `Hapus data pesanan ${order.invoice} (${order.username})?`
+                                      )
+                                    ) {
+                                      handleDeleteOrder(order.invoice);
+                                    }
+                                  }}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  title="Hapus riwayat ini"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        </>
+          </>
         )}
       </main>
     </div>

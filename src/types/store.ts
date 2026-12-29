@@ -61,6 +61,8 @@ export interface OrderRecord {
   status: 'PENDING' | 'PROSES' | 'SUKSES' | 'EXPIRED' | 'FAILED';
   paymentStatus?: PaymentVerificationStatus;
   danaMode?: 'production' | 'sandbox' | 'unconfigured';
+  qrisMode?: 'static' | 'dynamic';
+  qrisImageUrl?: string;
   danaReferenceNo?: string;
   qrContent?: string | null;
   qrisMessage?: string | null;

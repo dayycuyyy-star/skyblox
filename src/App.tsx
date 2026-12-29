@@ -99,75 +99,21 @@ export default function App() {
     };
   });
 
-  // Orders history (Roblox only)
+  // Device-local history cache for buyer convenience (authoritative order database lives on server)
   const [orders, setOrders] = useState<OrderRecord[]>(() => {
-    const saved = localStorage.getItem('jeystore_orders');
+    const saved = localStorage.getItem('skyblox_recent_orders');
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as OrderRecord[];
-        const robloxOnly = parsed.filter((o) => !o.game || o.game === 'roblox');
-        if (robloxOnly.length > 0) return robloxOnly;
+        if (Array.isArray(parsed)) {
+          return parsed.filter((o) => !o.game || o.game === 'roblox');
+        }
       } catch {
-        // fallback
+        // ignore invalid local cache
       }
     }
-    return [
-      {
-        invoice: 'JEY-RBX-86431',
-        createdAt: 'Hari ini, 19:40 WIB',
-        username: 'Reforwork',
-        whatsapp: '083831606432',
-        product:
-          loadProductCatalog().via_username.find((p) => p.id === 'rbx-1000') ||
-          VIA_USERNAME_PRODUCTS[1] ||
-          VIA_USERNAME_PRODUCTS[0],
-        payment: PAYMENT_GROUPS[0].items[0],
-        subtotal: 110000,
-        fee: 0,
-        total: 110000,
-        status: 'SUKSES',
-        expiresAt: Date.now() + 900000,
-        game: 'roblox',
-        ageGroup: '18_plus',
-        twoFactorConfirmed: true,
-      },
-      {
-        invoice: 'JEY-RBX-74129',
-        createdAt: 'Hari ini, 20:10 WIB',
-        username: 'ecayeo4',
-        whatsapp: '082199001122',
-        product:
-          loadProductCatalog().via_username.find((p) => p.id === 'rbx-300') ||
-          VIA_USERNAME_PRODUCTS[0],
-        payment: PAYMENT_GROUPS[0].items[0],
-        subtotal: 35000,
-        fee: 0,
-        total: 35000,
-        status: 'PROSES',
-        expiresAt: Date.now() + 900000,
-        game: 'roblox',
-        ageGroup: '18_plus',
-        twoFactorConfirmed: true,
-      },
-    ];
+    return [];
   });
-
-  // Admin order actions
-  const handleUpdateOrderStatus = (invoice: string, newStatus: OrderRecord['status']) => {
-    setOrders((prev) => {
-      const updated = prev.map((o) => (o.invoice === invoice ? { ...o, status: newStatus } : o));
-      localStorage.setItem('jeystore_orders', JSON.stringify(updated));
-      return updated;
-    });
-  };
-
-  const handleDeleteOrder = (invoice: string) => {
-    setOrders((prev) => {
-      const filtered = prev.filter((o) => o.invoice !== invoice);
-      localStorage.setItem('jeystore_orders', JSON.stringify(filtered));
-      return filtered;
-    });
-  };
 
   // Catalog update & reset handlers (Admin Only)
   const handleUpdateCatalog = (newCatalog: ProductCatalog) => {
@@ -326,6 +272,8 @@ export default function App() {
           status: OrderRecord['status'];
           paymentStatus: OrderRecord['paymentStatus'];
           danaMode: OrderRecord['danaMode'];
+          qrisMode?: OrderRecord['qrisMode'];
+          qrisImageUrl?: string;
           danaReferenceNo?: string;
           qrContent?: string | null;
           paidAt?: string;
@@ -352,6 +300,8 @@ export default function App() {
         status: data.order.status,
         paymentStatus: data.order.paymentStatus,
         danaMode: data.order.danaMode,
+        qrisMode: data.order.qrisMode,
+        qrisImageUrl: data.order.qrisImageUrl,
         danaReferenceNo: data.order.danaReferenceNo,
         qrContent: data.order.qrContent,
         qrisMessage: data.qrisMessage,
@@ -368,8 +318,8 @@ export default function App() {
       setValidationError(null);
 
       setOrders((prev) => {
-        const next = [newOrder, ...prev];
-        localStorage.setItem('jeystore_orders', JSON.stringify(next));
+        const next = [newOrder, ...prev.filter((o) => o.invoice !== newOrder.invoice)].slice(0, 50);
+        localStorage.setItem('skyblox_recent_orders', JSON.stringify(next));
         return next;
       });
     } catch {
@@ -383,7 +333,7 @@ export default function App() {
       const updated = prev.map((ord) =>
         ord.invoice === completedOrder.invoice ? completedOrder : ord
       );
-      localStorage.setItem('jeystore_orders', JSON.stringify(updated));
+      localStorage.setItem('skyblox_recent_orders', JSON.stringify(updated));
       return updated;
     });
   };
@@ -457,13 +407,10 @@ export default function App() {
   const activeProducts =
     category === 'via_username' ? productCatalog.via_username : productCatalog.gift_card;
 
-  // View: Admin Dashboard
+  // View: Admin Dashboard (server-authenticated & backed by persistent order DB)
   if (currentView === 'admin') {
     return (
       <AdminBuyersDashboard
-        orders={orders}
-        onUpdateOrderStatus={handleUpdateOrderStatus}
-        onDeleteOrder={handleDeleteOrder}
         onBackToStore={() => setCurrentView('store')}
         catalog={productCatalog}
         onUpdateCatalog={handleUpdateCatalog}
