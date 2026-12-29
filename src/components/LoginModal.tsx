@@ -162,11 +162,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-red-100 overflow-hidden my-6 animate-scaleUp"
+        className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-sky-100 overflow-hidden my-6 animate-scaleUp"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-600 to-rose-600 px-5 py-4 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-display font-black text-lg">
               {user.isLoggedIn
@@ -194,11 +194,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <img
                   src={safeAvatar}
                   alt={user.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-red-200 shadow-sm shrink-0"
+                  className="w-12 h-12 rounded-full object-cover border-2 border-sky-200 shadow-sm shrink-0"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-red-600 text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">
+                <div className="w-12 h-12 rounded-full bg-sky-600 text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -241,7 +241,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-full font-bold text-xs transition-colors cursor-pointer"
+                className="w-full py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-full font-bold text-xs transition-colors cursor-pointer"
               >
                 Mulai Top Up
               </button>
@@ -281,7 +281,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Contoh: Ryan"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 text-xs font-semibold outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-xs font-semibold outline-none"
                     />
                   </div>
                 </div>
@@ -298,7 +298,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ''))}
                       placeholder="08xxxxxxxxxx"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 text-xs font-semibold outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-xs font-semibold outline-none"
                     />
                   </div>
                 </div>
@@ -328,7 +328,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   setIsRegisterMode((prev) => !prev);
                   setAuthError(null);
                 }}
-                className="text-red-600 underline underline-offset-2 hover:text-red-700 cursor-pointer"
+                className="text-sky-600 underline underline-offset-2 hover:text-blue-700 cursor-pointer"
               >
                 {isRegisterMode ? 'MASUK SEKARANG' : 'DAFTAR SEKARANG'}
               </button>

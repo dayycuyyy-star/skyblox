@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Copy, Check, Clock, CheckCircle2, RefreshCw, Download, Crown, Upload, AlertTriangle, XCircle } from 'lucide-react';
+import { X, Copy, Check, Clock, CheckCircle2, RefreshCw, Download, Upload, AlertTriangle, XCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import QRCode from 'qrcode';
 import { OrderRecord, PaymentVerificationStatus } from '../types/store';
@@ -201,13 +201,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-2 border-red-200 overflow-hidden my-4 animate-scaleUp text-slate-900">
-        {/* Merah Putih Header */}
-        <div className="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 px-5 py-4 text-white flex items-center justify-between shadow-sm">
+      <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-2 border-sky-200 overflow-hidden my-4 animate-scaleUp text-slate-900">
+        {/* Biru Putih Header */}
+        <div className="bg-gradient-to-r from-sky-600 via-blue-600 to-sky-600 px-5 py-4 text-white flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <Crown className="w-5 h-5 fill-white text-white" />
+            <img
+              src="/assets/aistudio/Logo_Top_Up_Roblox_Skyblox_Bermahkota_2237024a.png"
+              alt="Logo Skyblox"
+              referrerPolicy="no-referrer"
+              className="w-7 h-7 rounded-lg object-cover border border-white/60 shadow-xs shrink-0"
+            />
             <span className="font-display font-black text-lg tracking-tight">Skyblox</span>
-            <span className="text-red-100 text-xs font-bold uppercase">
+            <span className="text-sky-100 text-xs font-bold uppercase">
               |{' '}
               {paymentStatus === 'PEMBAYARAN_BERHASIL'
                 ? 'Pembayaran Berhasil'
@@ -241,12 +246,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
               <h3 className="text-xl font-black text-slate-900 font-display">Pembayaran Terkonfirmasi!</h3>
               <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed">
-                DANA telah mengonfirmasi pembayaran! Pesanan <span className="font-bold text-red-600">{order.product.name}</span> untuk username <span className="font-bold text-slate-900 font-mono">@{order.username}</span> sedang diproses oleh tim Skyblox.
+                DANA telah mengonfirmasi pembayaran! Pesanan <span className="font-bold text-sky-600">{order.product.name}</span> untuk username <span className="font-bold text-slate-900 font-mono">@{order.username}</span> sedang diproses oleh tim Skyblox.
               </p>
             </div>
 
             {/* Order summary box */}
-            <div className="bg-red-50/50 border border-red-100 rounded-2xl p-4 text-left text-xs space-y-2.5 overflow-hidden">
+            <div className="bg-sky-50/50 border border-sky-100 rounded-2xl p-4 text-left text-xs space-y-2.5 overflow-hidden">
               <div className="flex justify-between items-center py-2 px-3 bg-white rounded-xl border border-emerald-200">
                 <span className="text-slate-600 font-bold">Status Pembayaran:</span>
                 <span className="font-black text-[11px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-xs">
@@ -257,7 +262,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               <div className="flex justify-between pt-1">
                 <span className="text-slate-500">No. Invoice</span>
-                <span className="font-mono font-bold text-red-600">{order.invoice}</span>
+                <span className="font-mono font-bold text-sky-600">{order.invoice}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Username Roblox</span>
@@ -287,9 +292,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {isGoPay ? 'GoPay (083895676558)' : 'QRIS (Skystore, Sembako)'}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-red-200/80">
+              <div className="flex justify-between pt-2 border-t border-sky-200/80">
                 <span className="font-bold text-slate-800">Total Pembayaran</span>
-                <span className="font-black text-red-600 text-base">{formatRupiah(order.total)}</span>
+                <span className="font-black text-sky-600 text-base tabular-nums">{formatRupiah(order.total)}</span>
               </div>
             </div>
 
@@ -324,7 +329,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           /* Payment Processing Interface */
           <div className="p-4 sm:p-5 space-y-4 max-h-[80vh] overflow-y-auto">
             {/* Status badge + Countdown timer & Invoice bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-red-50/80 p-3 rounded-2xl border border-red-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-sky-50/80 p-3 rounded-2xl border border-sky-100">
               <div className="flex items-center gap-2">
                 {paymentStatus === 'KEDALUWARSA' ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-[11px] font-black">
@@ -338,9 +343,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                 ) : (
                   <>
-                    <Clock className="w-4 h-4 text-red-600 animate-pulse" />
+                    <Clock className="w-4 h-4 text-sky-600 animate-pulse" />
                     <span className="text-xs text-slate-600 font-medium">Menunggu Pembayaran:</span>
-                    <span className="font-mono font-black text-red-600 text-sm">
+                    <span className="font-mono font-black text-sky-600 text-sm tabular-nums">
                       {formatTime(timeLeft)}
                     </span>
                   </>
@@ -351,7 +356,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyInvoice}
-                  className="p-1 hover:bg-red-100 rounded text-red-600 transition-colors cursor-pointer"
+                  className="p-1 hover:bg-sky-100 rounded text-sky-600 transition-colors cursor-pointer"
                   title="Salin No. Invoice"
                 >
                   {copiedInvoice ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -360,16 +365,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {/* Total tagihan */}
-            <div className="text-center p-3.5 bg-gradient-to-b from-red-50 to-white rounded-2xl border border-red-200 space-y-1">
+            <div className="text-center p-3.5 bg-gradient-to-b from-sky-50 to-white rounded-2xl border border-sky-200 space-y-1">
               <span className="text-xs text-slate-600 font-medium">Total Jumlah yang Harus Dibayar:</span>
               <div className="flex items-center justify-center gap-2">
-                <span className="text-2xl sm:text-3xl font-black text-red-600 font-display">
+                <span className="text-2xl sm:text-3xl font-black text-sky-600 font-display tabular-nums">
                   {formatRupiah(order.total)}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyNominal}
-                  className="p-1.5 bg-white hover:bg-red-50 border border-red-200 rounded-lg text-red-600 text-xs font-bold flex items-center gap-1 cursor-pointer transition-all"
+                  className="p-1.5 bg-white hover:bg-sky-50 border border-sky-200 rounded-lg text-sky-600 text-xs font-bold flex items-center gap-1 cursor-pointer transition-all"
                 >
                   {copiedNominal ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedNominal ? 'Tersalin' : 'Salin'}</span>
@@ -416,13 +421,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {/* Upload Bukti Transfer */}
                 <div className="space-y-1.5 pt-1">
                   <span className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                    <Upload className="w-3.5 h-3.5 text-red-600" />
+                    <Upload className="w-3.5 h-3.5 text-sky-600" />
                     <span>Upload Bukti Transfer (Opsional):</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => proofInputRef.current?.click()}
-                    className="w-full py-2.5 px-3 rounded-xl border border-dashed border-red-300 hover:border-red-500 bg-white text-xs font-semibold text-red-600 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    className="w-full py-2.5 px-3 rounded-xl border border-dashed border-sky-300 hover:border-sky-500 bg-white text-xs font-semibold text-sky-600 flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <span>{proofImageName ? `Foto Terpilih: ${proofImageName}` : 'Pilih Foto Bukti Transfer dari HP'}</span>
                   </button>
@@ -437,7 +442,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
             ) : (
               /* QRIS Standee Card */
-              <div className="relative overflow-hidden bg-white border-2 border-red-300 rounded-2xl p-4 sm:p-5 shadow-md text-slate-900 space-y-3">
+              <div className="relative overflow-hidden bg-white border-2 border-sky-200 rounded-2xl p-4 sm:p-5 shadow-md text-slate-900 space-y-3">
                 {hasDynamicQris ? (
                   <>
                     {/* Dynamic QRIS Header */}
@@ -541,9 +546,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadQris}
-                  className="flex-1 py-2.5 px-3 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-3 rounded-xl border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-4 h-4 text-red-600" />
+                  <Download className="w-4 h-4 text-sky-600" />
                   <span>{hasDynamicQris ? 'Unduh QRIS Dinamis' : 'Unduh Gambar QRIS'}</span>
                 </button>
               </div>
@@ -565,7 +570,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 type="button"
                 onClick={handleCheckPayment}
                 disabled={isCheckingStatus || paymentStatus === 'KEDALUWARSA' || paymentStatus === 'GAGAL'}
-                className="w-full py-4 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 disabled:from-slate-300 disabled:to-slate-300 text-white font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-500/30 disabled:shadow-none active:scale-98 transition-all cursor-pointer disabled:cursor-not-allowed"
+                className="w-full py-4 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 disabled:from-slate-300 disabled:to-slate-300 text-white font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-sky-500/30 disabled:shadow-none active:scale-98 transition-all cursor-pointer disabled:cursor-not-allowed"
               >
                 {isCheckingStatus ? (
                   <>

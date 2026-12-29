@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, MessageCircle, Clock, Crown } from 'lucide-react';
+import { ShieldCheck, MessageCircle, Clock } from 'lucide-react';
 
 interface FooterProps {
   onOpenAdmin?: () => void;
@@ -8,17 +8,22 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
   return (
-    <footer className="mt-12 border-t border-red-100 bg-white pt-10 pb-28 sm:pb-12 text-xs text-slate-600 relative z-10">
+    <footer className="mt-12 border-t border-sky-100 bg-white pt-10 pb-28 sm:pb-12 text-xs text-slate-600 relative z-10">
       <div className="max-w-6xl mx-auto px-4 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Brand Col */}
           <div className="space-y-3 md:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center text-white shadow-sm">
-                <Crown className="w-4 h-4 fill-white" />
+              <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm shadow-sky-500/25 border border-sky-200/80 bg-sky-500 shrink-0">
+                <img
+                  src="/assets/aistudio/Logo_Top_Up_Roblox_Skyblox_Bermahkota_2237024a.png"
+                  alt="Logo Skyblox"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div className="flex items-center font-display">
-                <span className="text-xl font-black text-red-600">Sky</span>
+                <span className="text-xl font-black text-sky-600">Sky</span>
                 <span className="text-xl font-black text-slate-900">blox</span>
               </div>
             </div>
@@ -31,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
                 <span>100% Bergaransi Resmi</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-red-600" />
+                <Clock className="w-4 h-4 text-sky-600" />
                 <span>CS Aktif 24 Jam</span>
               </div>
             </div>
@@ -44,25 +49,37 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </h4>
             <ul className="space-y-1.5 text-slate-500 font-medium">
               <li>
-                <a href="#" className="hover:text-red-600 transition-colors">
+                <a href="#" className="hover:text-sky-600 transition-colors">
                   Robux Roblox (Via Username)
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-red-600 transition-colors">
+                <a href="#" className="hover:text-sky-600 transition-colors">
                   Roblox Gift Card US
                 </a>
               </li>
               {onOpenAdmin && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="text-red-600 hover:text-red-700 font-bold transition-colors cursor-pointer flex items-center gap-1 pt-1"
-                  >
-                    <span>🛡️ Data Pembeli (Admin)</span>
-                  </button>
-                </li>
+                <>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenAdmin}
+                      className="text-sky-600 hover:text-blue-700 font-bold transition-colors cursor-pointer flex items-center gap-1 pt-1"
+                    >
+                      <span>🛡️ Data Pembeli (Admin)</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenAdmin}
+                      aria-label="Akses Panel Admin"
+                      className="text-[11px] font-semibold text-slate-300 hover:text-sky-600 transition-colors cursor-pointer leading-none pt-0.5 select-none"
+                    >
+                      A
+                    </button>
+                  </li>
+                </>
               )}
             </ul>
           </div>
@@ -79,7 +96,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               href="https://wa.me/6281765382412?text=Halo%20Admin%20Customer%20Service%20Skyblox,%20saya%20butuh%20bantuan%20seputar%20top%20up%20Robux"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs transition-all shadow-md shadow-red-500/20"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-xs transition-all shadow-md shadow-sky-500/20 hover:-translate-y-0.5 active:scale-95"
             >
               <MessageCircle className="w-4 h-4" />
               <span>WhatsApp CS: 0817-6538-2412</span>
@@ -88,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
         </div>
 
         {/* Disclaimer & Copyright */}
-        <div className="pt-6 border-t border-red-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
+        <div className="pt-6 border-t border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
           <p>© {new Date().getFullYear()} Skyblox. Seluruh hak cipta dilindungi.</p>
           <p className="text-center sm:text-right max-w-md">
             Roblox dan karakter Roblox adalah merek dagang terdaftar milik Roblox Corporation. Skyblox bertindak sebagai distributor independen terpercaya.

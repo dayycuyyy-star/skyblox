@@ -58,11 +58,11 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   };
 
   return (
-    <aside className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-lg text-slate-900 space-y-4 lg:sticky lg:top-24">
+    <aside className="bg-white rounded-3xl p-5 border border-sky-100 shadow-[0_14px_34px_-16px_rgba(2,132,199,0.22)] text-slate-900 space-y-4 lg:sticky lg:top-24">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-          RINGKASAN
+        <span className="bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+          Ringkasan
         </span>
         <h3 className="font-extrabold text-base text-slate-900 tracking-tight">
           Detail Pesanan
@@ -91,7 +91,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
             <UserX className="w-5 h-5" />
           </div>
         ) : (
-          <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 font-black text-xs flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center shrink-0">
             RBX
           </div>
         )}
@@ -193,16 +193,16 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       </div>
 
       {/* Total Pembayaran Box */}
-      <div className="rounded-2xl bg-rose-50/90 border border-rose-100 px-4 py-3.5 flex items-center justify-between gap-2">
+      <div className="rounded-2xl bg-sky-50/90 border border-sky-100 px-4 py-3.5 flex items-center justify-between gap-2">
         <div>
           <p className="text-[10px] font-black uppercase tracking-wider text-slate-600">
-            TOTAL PEMBAYARAN
+            Total Pembayaran
           </p>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[10px] text-slate-500">
             {fee > 0 ? 'Termasuk biaya admin gateway' : 'Bebas biaya admin'}
           </p>
         </div>
-        <span className="text-lg sm:text-xl font-black text-rose-600 tabular-nums tracking-tight">
+        <span className="text-lg sm:text-xl font-black text-sky-600 tabular-nums tracking-tight">
           {formatRupiah(totalPrice)}
         </span>
       </div>
@@ -226,12 +226,12 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
               if (promoMessage) setPromoMessage(null);
             }}
             placeholder="KODE PROMO"
-            className="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-slate-200 focus:border-rose-400 text-xs font-bold uppercase text-slate-800 placeholder:text-slate-400 outline-none bg-slate-50/50"
+            className="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-slate-200 focus:border-sky-400 text-xs font-bold uppercase text-slate-800 placeholder:text-slate-400 outline-none bg-slate-50/50 transition-colors"
           />
           <button
             type="button"
             onClick={handleApplyPromo}
-            className="px-4 py-2 rounded-full bg-rose-400 hover:bg-rose-500 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer active:scale-95"
           >
             Pakai
           </button>
@@ -253,17 +253,17 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           type="button"
           onClick={onPayNow}
           disabled={!selectedProduct}
-          className={`flex-1 py-3.5 px-4 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
+          className={`flex-1 py-3.5 px-4 rounded-full font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shadow-md active:scale-[0.98] ${
             canCheckout
-              ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/25'
-              : 'bg-rose-600/90 hover:bg-rose-600 text-white shadow-rose-500/20'
+              ? 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-sky-500/30'
+              : 'bg-sky-600 hover:bg-sky-700 text-white shadow-sky-500/20'
           } disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none`}
         >
           {canCheckout ? <Check className="w-4 h-4 stroke-[3]" /> : null}
-          <span>BAYAR SEKARANG</span>
+          <span>Bayar Sekarang</span>
         </button>
         <div
-          className="w-11 h-11 rounded-full border border-rose-200 bg-rose-50 text-rose-500 flex items-center justify-center shrink-0"
+          className="w-11 h-11 rounded-full border border-sky-200 bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"
           title="Keranjang Pesanan"
         >
           <ShoppingBag className="w-4 h-4" />

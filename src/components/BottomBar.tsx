@@ -19,12 +19,12 @@ export const BottomBar: React.FC<BottomBarProps> = ({
   canCheckout,
 }) => {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-red-200 backdrop-blur-xl shadow-[0_-8px_24px_rgba(220,38,38,0.12)] py-3.5 px-4 transition-all text-slate-900">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-sky-200 backdrop-blur-xl shadow-[0_-8px_24px_rgba(2,132,199,0.14)] py-3.5 px-4 transition-all text-slate-900">
       <div className="max-w-3xl mx-auto flex flex-col gap-2">
         {!selectedProduct ? (
           <>
-            <div className="flex items-center gap-1.5 text-xs text-red-600 font-medium">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs text-sky-700 font-medium">
+              <AlertCircle className="w-4 h-4 text-sky-500 shrink-0" />
               <span>Pilih produk terlebih dahulu untuk melihat total harga pembayaran</span>
             </div>
             <button
@@ -44,8 +44,8 @@ export const BottomBar: React.FC<BottomBarProps> = ({
                 </span>
                 {selectedPayment && (
                   <>
-                    <span className="text-red-200">|</span>
-                    <span className="text-xs font-bold text-red-600">
+                    <span className="text-sky-200">|</span>
+                    <span className="text-xs font-bold text-sky-600">
                       {selectedPayment.name}
                     </span>
                   </>
@@ -56,7 +56,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
                 <span className="text-[10px] text-slate-500 block leading-none font-semibold">
                   Total Pembayaran
                 </span>
-                <span className="text-base sm:text-lg font-black text-red-600 tabular-nums">
+                <span className="text-base sm:text-lg font-black text-sky-600 tabular-nums">
                   {formatRupiah(totalPrice)}
                 </span>
               </div>
@@ -67,8 +67,8 @@ export const BottomBar: React.FC<BottomBarProps> = ({
               onClick={onPayNow}
               className={`w-full py-3.5 px-4 rounded-full font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-md ${
                 canCheckout
-                  ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-red-500/30 active:scale-[0.99]'
-                  : 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/20'
+                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-sky-500/30 active:scale-[0.99]'
+                  : 'bg-sky-600 hover:bg-sky-700 text-white shadow-sky-500/20'
               }`}
             >
               <span>Bayar Sekarang</span>

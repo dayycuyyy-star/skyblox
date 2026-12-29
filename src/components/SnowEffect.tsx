@@ -65,7 +65,7 @@ export const SnowEffect: React.FC = () => {
               className="block leading-none text-white"
               style={{
                 fontSize: `${flake.size}px`,
-                filter: 'drop-shadow(0 1px 2px rgba(220, 38, 38, 0.25))',
+                filter: 'drop-shadow(0 1px 2px rgba(2, 132, 199, 0.35))',
               }}
             >
               ❄
@@ -74,8 +74,8 @@ export const SnowEffect: React.FC = () => {
             <span
               className={`block rounded-full ${
                 flake.variant === 'softRed'
-                  ? 'bg-red-200/80 shadow-[0_0_6px_rgba(239,68,68,0.28)]'
-                  : 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.95),0_1px_3px_rgba(220,38,38,0.22)]'
+                  ? 'bg-sky-200/85 shadow-[0_0_6px_rgba(14,165,233,0.35)]'
+                  : 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.95),0_1px_3px_rgba(2,132,199,0.28)]'
               }`}
               style={{
                 width: `${flake.size}px`,

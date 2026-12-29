@@ -266,12 +266,12 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
   };
 
   return (
-    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm space-y-5 text-slate-900">
+    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-sky-100 shadow-[0_10px_30px_-14px_rgba(2,132,199,0.16)] space-y-5 text-slate-900">
       {/* Step Header Badge */}
       <div className="flex items-center justify-between gap-2 pb-1">
         <div className="flex items-center gap-2.5">
-          <div className="bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-            LANGKAH 2
+          <div className="bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
+            Langkah 2
           </div>
           <h2 className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">
             {isViaUsername ? 'Masukkan Username Roblox' : 'Data Akun Penerima'}
@@ -284,7 +284,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
 
       {!selectedProduct ? (
         <div className="flex items-center gap-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 text-xs sm:text-sm">
-          <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+          <AlertCircle className="w-4 h-4 text-sky-500 shrink-0" />
           <span>Pilih nominal Roblox terlebih dahulu</span>
         </div>
       ) : !isViaUsername ? (
@@ -322,13 +322,13 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                   onChangeUsername(e.target.value.replace(/\s+/g, ''));
                 }}
                 placeholder="contoh: ecayeo4"
-                className="w-full pl-10 pr-20 py-3 rounded-xl border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
+                className="w-full pl-10 pr-20 py-3 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
               />
               {trimmedUsername.length >= 3 && isValidSyntax && (
                 <button
                   type="button"
                   onClick={handleCheckNow}
-                  className="absolute inset-y-1.5 right-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="absolute inset-y-1.5 right-1.5 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Cek</span>
@@ -352,7 +352,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
               value={adminNote}
               onChange={(e) => onChangeAdminNote(e.target.value)}
               placeholder="Catatan khusus untuk admin..."
-              className="w-full px-4 py-3 rounded-full border border-slate-200 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/15 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
+              className="w-full px-4 py-3 rounded-full border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
             />
           </div>
         </div>
@@ -385,7 +385,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                     ? 'border-rose-500 ring-2 ring-rose-500/15 focus:border-rose-600'
                     : lookupStatus === 'found'
                       ? 'border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
-                      : 'border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+                      : 'border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20'
                 }`}
               />
               <div className="absolute inset-y-0 right-0 pr-2 flex items-center gap-1.5">
@@ -397,7 +397,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleCheckNow}
-                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Search className="w-3 h-3" />
                     <span>Cek</span>
@@ -433,7 +433,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowVideoModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] sm:text-xs font-bold shadow-xs transition-colors cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>Tonton Video: Cara Menyalakan Verifikasi 2 Langkah</span>
@@ -462,7 +462,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                 type="checkbox"
                 checked={twoFactorConfirmed}
                 onChange={(e) => onChangeTwoFactorConfirmed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-slate-400 text-rose-600 focus:ring-rose-500 cursor-pointer shrink-0 accent-rose-600"
+                className="mt-0.5 w-4 h-4 rounded border-slate-400 text-sky-600 focus:ring-sky-500 cursor-pointer shrink-0 accent-sky-600"
               />
               <span className="text-xs font-bold text-slate-800 leading-snug">
                 Saya telah memastikan fitur 2-Step Verification: Email (Secure) telah aktif pada akun penerima ini.
@@ -565,7 +565,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
               value={adminNote}
               onChange={(e) => onChangeAdminNote(e.target.value)}
               placeholder="Catatan khusus untuk admin..."
-              className="w-full px-4 py-3 rounded-full border border-slate-200 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/15 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
+              className="w-full px-4 py-3 rounded-full border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all bg-white"
             />
           </div>
         </div>
@@ -575,7 +575,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
       {showVideoModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-slate-200 text-slate-900">
-            <div className="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-sky-600 to-blue-600 text-white px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5" />
                 <h3 className="font-bold text-sm sm:text-base">
@@ -599,25 +599,25 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
 
               <ol className="space-y-2.5 text-slate-700">
                 <li className="flex gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>Login ke aplikasi atau website Roblox, lalu buka menu <strong>Settings (Pengaturan)</strong>.</span>
                 </li>
                 <li className="flex gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>Pastikan email kamu sudah terverifikasi di tab <strong>Account Info</strong>.</span>
                 </li>
                 <li className="flex gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     3
                   </span>
                   <span>Buka tab <strong>Security</strong> lalu aktifkan toggle <strong>Email (Secure)</strong> pada bagian <strong>2-Step Verification</strong>.</span>
                 </li>
                 <li className="flex gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                     4
                   </span>
                   <span>Kembali ke halaman ini, centang kotak konfirmasi 2SV, lalu lanjutkan pembayaran.</span>
@@ -637,7 +637,7 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowVideoModal(false)}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs cursor-pointer transition-colors"
                 >
                   Mengerti
                 </button>

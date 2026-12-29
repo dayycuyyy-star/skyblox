@@ -16,6 +16,8 @@ import { RecentOrdersToast } from './components/RecentOrdersToast';
 import { FloatingCustomerService } from './components/FloatingCustomerService';
 import { SnowEffect } from './components/SnowEffect';
 import { SkybloxEventModal } from './components/SkybloxEventCard';
+import { BackToTopButton, ScrollReveal } from './components/InteractiveEffects';
+import { installGlobalClickSound } from './lib/clickSound';
 import {
   VIA_USERNAME_PRODUCTS,
   PAYMENT_GROUPS,
@@ -40,6 +42,9 @@ import {
 import { AdminBuyersDashboard } from './components/AdminBuyersDashboard';
 
 export default function App() {
+  // Global click sound for all menus, buttons, tabs, and links
+  useEffect(() => installGlobalClickSound(), []);
+
   // Product Catalog (with persistent custom admin prices)
   const [productCatalog, setProductCatalog] = useState<ProductCatalog>(loadProductCatalog);
 
@@ -467,17 +472,24 @@ export default function App() {
     );
   }
 
-  // View: Beranda (Home - Merah Putih with Falling Snow)
+  // View: Beranda (Home - Biru Putih with Falling Snow)
   if (currentView === 'home') {
     return (
-      <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#fff2f2] via-[#fffafa] to-[#ffecec] text-slate-900 selection:bg-red-600 selection:text-white relative">
+      <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#e8f4ff] via-[#f8fcff] to-[#e0f2fe] text-slate-900 selection:bg-sky-600 selection:text-white relative">
         <SnowEffect />
         <Navbar
           user={user}
           ordersCount={orders.length}
           currentView="home"
-          onGoHome={() => setCurrentView('home')}
-          onOpenTopUp={() => setCurrentView('store')}
+          onGoHome={() => {
+            setCurrentView('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenTopUp={(cat) => {
+            if (cat) handleSelectCategory(cat);
+            setCurrentView('store');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           onOpenLogin={() => setIsLoginOpen(true)}
           onOpenTracker={() => setIsTrackerOpen(true)}
           onOpenAdmin={() => setCurrentView('admin')}
@@ -508,6 +520,7 @@ export default function App() {
 
         <Footer onOpenAdmin={() => setCurrentView('admin')} />
         <RecentOrdersToast />
+        <BackToTopButton />
         <FloatingCustomerService />
 
         {isTrackerOpen && (
@@ -546,16 +559,23 @@ export default function App() {
     );
   }
 
-  // View: Store Top Up (Exclusively Roblox, Merah Putih with Falling Snow)
+  // View: Store Top Up (Exclusively Roblox, Biru Putih with Falling Snow)
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#fff2f2] via-[#fffafa] to-[#ffecec] text-slate-900 selection:bg-red-600 selection:text-white relative">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#e8f4ff] via-[#f8fcff] to-[#e0f2fe] text-slate-900 selection:bg-sky-600 selection:text-white relative">
       <SnowEffect />
       <Navbar
         user={user}
         ordersCount={orders.length}
         currentView="store"
-        onGoHome={() => setCurrentView('home')}
-        onOpenTopUp={() => setCurrentView('store')}
+        onGoHome={() => {
+          setCurrentView('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenTopUp={(cat) => {
+          if (cat) handleSelectCategory(cat);
+          setCurrentView('store');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onOpenLogin={() => setIsLoginOpen(true)}
         onOpenTracker={() => setIsTrackerOpen(true)}
         onOpenAdmin={() => setCurrentView('admin')}
@@ -599,38 +619,44 @@ export default function App() {
             />
 
             {/* 2. Masukkan Username Roblox, 2SV, Klasifikasi Usia, Catatan */}
-            <AccountDataSection
-              selectedProduct={selectedProduct}
-              username={username}
-              onChangeUsername={setUsername}
-              category={category}
-              twoFactorConfirmed={twoFactorConfirmed}
-              onChangeTwoFactorConfirmed={setTwoFactorConfirmed}
-              ageGroup={ageGroup}
-              onChangeAgeGroup={setAgeGroup}
-              adminNote={adminNote}
-              onChangeAdminNote={setAdminNote}
-              onRobloxProfileChange={handleRobloxProfileChange}
-            />
+            <ScrollReveal>
+              <AccountDataSection
+                selectedProduct={selectedProduct}
+                username={username}
+                onChangeUsername={setUsername}
+                category={category}
+                twoFactorConfirmed={twoFactorConfirmed}
+                onChangeTwoFactorConfirmed={setTwoFactorConfirmed}
+                ageGroup={ageGroup}
+                onChangeAgeGroup={setAgeGroup}
+                adminNote={adminNote}
+                onChangeAdminNote={setAdminNote}
+                onRobloxProfileChange={handleRobloxProfileChange}
+              />
+            </ScrollReveal>
 
             {/* 3. Detail Kontak */}
-            <ContactSection
-              whatsapp={whatsapp}
-              onChangeWhatsapp={setWhatsapp}
-              selectedProduct={selectedProduct}
-              selectedPayment={selectedPayment}
-              totalPrice={totalPrice}
-            />
+            <ScrollReveal delayMs={50}>
+              <ContactSection
+                whatsapp={whatsapp}
+                onChangeWhatsapp={setWhatsapp}
+                selectedProduct={selectedProduct}
+                selectedPayment={selectedPayment}
+                totalPrice={totalPrice}
+              />
+            </ScrollReveal>
 
             {/* 4. Pilih Metode Pembayaran */}
-            <PaymentSection
-              groups={PAYMENT_GROUPS}
-              selectedProduct={selectedProduct}
-              selectedPayment={selectedPayment}
-              onSelectPayment={setSelectedPayment}
-              user={user}
-              onOpenLogin={() => setIsLoginOpen(true)}
-            />
+            <ScrollReveal delayMs={80}>
+              <PaymentSection
+                groups={PAYMENT_GROUPS}
+                selectedProduct={selectedProduct}
+                selectedPayment={selectedPayment}
+                onSelectPayment={setSelectedPayment}
+                user={user}
+                onOpenLogin={() => setIsLoginOpen(true)}
+              />
+            </ScrollReveal>
           </div>
 
           <div className="lg:col-span-4">
@@ -663,6 +689,7 @@ export default function App() {
       </div>
 
       <RecentOrdersToast />
+      <BackToTopButton />
       <FloatingCustomerService />
       <Footer onOpenAdmin={() => setCurrentView('admin')} />
 

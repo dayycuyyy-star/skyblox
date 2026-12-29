@@ -19,12 +19,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   totalPrice,
 }) => {
   return (
-    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm space-y-4 text-slate-900">
+    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-sky-100 shadow-[0_10px_30px_-14px_rgba(2,132,199,0.16)] space-y-4 text-slate-900">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-            LANGKAH 3
+          <div className="bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
+            Langkah 3
           </div>
           <h2 className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">
             Detail Kontak WhatsApp
@@ -38,11 +38,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       <div className="space-y-3 pt-1">
         {/* Label */}
         <label htmlFor="whatsapp-number" className="block text-xs sm:text-sm font-bold text-slate-800">
-          Nomor Whatsapp <span className="text-red-600">(Wajib Diisi)</span>
+          Nomor Whatsapp <span className="text-sky-600">(Wajib Diisi)</span>
         </label>
 
-        {/* Input with Indonesian Flag 🇮🇩 matching video */}
-        <div className="flex rounded-xl border border-slate-300 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/20 overflow-hidden transition-all bg-white">
+        {/* Input with Indonesian Flag 🇮🇩 */}
+        <div className="flex rounded-xl border border-slate-300 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 overflow-hidden transition-all bg-white">
           <div className="bg-slate-50 px-3 py-3 border-r border-slate-200 flex items-center gap-1.5 select-none shrink-0">
             {/* Indonesian Flag Icon */}
             <span className="text-lg leading-none" role="img" aria-label="Indonesia flag">🇮🇩</span>
@@ -64,7 +64,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
         {/* Helper Note with red phone icon matching video */}
         <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
-          <PhoneCall className="w-4 h-4 text-red-500 shrink-0" />
+          <PhoneCall className="w-4 h-4 text-sky-600 shrink-0" />
           <span>Jika terdapat kendala kami akan menghubungi kamu</span>
         </div>
 

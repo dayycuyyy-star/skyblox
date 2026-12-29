@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { PaymentGroup, PaymentMethod, ProductItem, UserProfile } from '../types/store';
 import { formatRupiah } from '../data/robuxData';
+import { SpotlightCard } from './InteractiveEffects';
 
 interface PaymentSectionProps {
   groups: PaymentGroup[];
@@ -30,25 +31,28 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   const allMethods = groups.flatMap((g) => g.items);
 
   return (
-    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-red-100 shadow-sm space-y-4 text-slate-900">
+    <section className="bg-white rounded-3xl p-4 sm:p-6 border border-sky-100 shadow-[0_10px_30px_-14px_rgba(2,132,199,0.16)] space-y-4 text-slate-900">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="bg-red-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-            LANGKAH 4
+          <div className="bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
+            Langkah 4
           </div>
           <h2 className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">
             Pilih Cara Bayar
           </h2>
         </div>
-        <span className="text-[10px] bg-red-50 text-red-600 border border-red-200 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+        <span className="text-xs text-sky-700 font-semibold">
           2 Metode Resmi
         </span>
       </div>
 
       <div className="space-y-4 pt-1">
-        {/* JEY STORE Points Promotional Banner */}
-        <div className="rounded-2xl overflow-hidden border border-red-100 bg-red-50/70 p-3.5">
+        {/* Skyblox Points Banner */}
+        <SpotlightCard
+          spotlightColor="rgba(14, 165, 233, 0.14)"
+          className="rounded-2xl border border-sky-100 bg-sky-50/75 p-3.5"
+        >
           {!user.isLoggedIn ? (
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -57,7 +61,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
                   <p className="text-xs font-bold text-slate-900">
                     Masuk dulu untuk menggunakan Skyblox Poin
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-600">
                     Dapatkan cashback poin di setiap transaksi top up Robux!
                   </p>
                 </div>
@@ -65,7 +69,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-full transition-all shadow-xs shrink-0 cursor-pointer"
+                className="px-4 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-full transition-all shadow-xs shrink-0 cursor-pointer active:scale-95"
               >
                 Masuk
               </button>
@@ -78,17 +82,17 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
                   <p className="text-xs font-bold text-slate-900">
                     Skyblox Poin Kamu
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-600">
                     {user.points.toLocaleString('id-ID')} Poin tersedia
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-black text-red-600 bg-white border border-red-200 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-black text-sky-700 bg-white border border-sky-200 px-2.5 py-1 rounded-full tabular-nums">
                 Hemat Rp {user.points.toLocaleString('id-ID')}
               </span>
             </div>
           )}
-        </div>
+        </SpotlightCard>
 
         {/* 2 Payment Methods */}
         <div className="grid grid-cols-1 gap-3">
@@ -101,17 +105,17 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
                 key={method.id}
                 type="button"
                 onClick={() => onSelectPayment(method)}
-                className={`w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden ${
+                className={`w-full text-left p-4 rounded-2xl border-2 transition-all duration-150 cursor-pointer relative overflow-hidden hover:-translate-y-0.5 ${
                   isSelected
-                    ? 'border-red-500 bg-red-50/50 shadow-sm ring-2 ring-red-500/15'
-                    : 'border-slate-200 hover:border-red-300 bg-white hover:bg-red-50/20'
+                    ? 'border-sky-500 bg-sky-50/60 shadow-sm ring-2 ring-sky-500/15'
+                    : 'border-slate-200 hover:border-sky-300 bg-white hover:bg-sky-50/25'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3.5">
-                    <div className="w-14 h-11 rounded-xl bg-white border border-red-200 flex items-center justify-center p-1.5 shadow-xs shrink-0">
+                    <div className="w-14 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center p-1.5 shadow-xs shrink-0">
                       {method.id === 'qris' ? (
-                        <div className="text-center font-mono font-black text-xs text-red-600">
+                        <div className="text-center font-mono font-black text-xs text-blue-700">
                           QRIS
                         </div>
                       ) : (
@@ -125,16 +129,9 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
                         <span className="text-sm sm:text-base font-extrabold text-slate-900 font-display">
                           {method.name}
                         </span>
-                        {method.id === 'gopay' && (
-                          <span className="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 font-bold px-2 py-0.5 rounded-full">
-                            Transfer Manual
-                          </span>
-                        )}
-                        {method.id === 'qris' && (
-                          <span className="text-[10px] bg-red-50 text-red-600 border border-red-200 font-bold px-2 py-0.5 rounded-full">
-                            Semua E-Wallet / Bank
-                          </span>
-                        )}
+                        <span className="text-[11px] text-sky-700 font-semibold">
+                          · {method.id === 'gopay' ? 'Transfer Manual' : 'Semua E-Wallet / Bank'}
+                        </span>
                       </div>
 
                       {method.id === 'gopay' ? (
@@ -150,13 +147,13 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-sm sm:text-base font-black text-red-600 block tabular-nums">
+                    <span className="text-sm sm:text-base font-black text-sky-600 block tabular-nums">
                       {formatRupiah(price)}
                     </span>
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center ml-auto mt-1 transition-all ${
                         isSelected
-                          ? 'bg-red-600 text-white shadow-xs'
+                          ? 'bg-sky-600 text-white shadow-xs'
                           : 'border-2 border-slate-300'
                       }`}
                     >

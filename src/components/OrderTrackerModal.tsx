@@ -28,10 +28,10 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6 animate-scaleUp">
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-600 to-rose-600 px-5 py-4 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-display font-black text-lg">Lacak Pesanan</span>
-            <span className="text-red-200 text-xs font-semibold">| Skyblox</span>
+            <span className="text-sky-100 text-xs font-semibold">| Skyblox</span>
           </div>
           <button
             onClick={onClose}
@@ -56,7 +56,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 setHasSearched(true);
               }}
               placeholder="Cari No Invoice / Username..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 text-sm outline-none font-medium"
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 text-sm outline-none font-medium"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
           </div>
@@ -82,7 +82,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 <div
                   key={ord.invoice}
                   onClick={() => onSelectOrder(ord)}
-                  className="p-3.5 rounded-xl border border-slate-200 hover:border-red-400 bg-white hover:bg-red-50/30 transition-all cursor-pointer space-y-2 shadow-xs"
+                  className="p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 bg-white hover:bg-sky-50/40 transition-all cursor-pointer space-y-2 shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-xs text-slate-900">{ord.invoice}</span>
@@ -109,7 +109,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
                     <span>{ord.createdAt}</span>
-                    <div className="flex items-center gap-1 text-red-600 font-semibold">
+                    <div className="flex items-center gap-1 text-sky-600 font-semibold">
                       <span>Lihat Detail</span>
                       <ArrowRight className="w-3 h-3" />
                     </div>
