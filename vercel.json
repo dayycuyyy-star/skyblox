@@ -3,8 +3,7 @@
   "rewrites": [
     { "source": "/auth/callback", "destination": "/api/auth/callback" },
     { "source": "/auth/callback/", "destination": "/api/auth/callback" },
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/|assets/|favicon\\.ico|google.*\\.html).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|favicon\\.ico|robots\\.txt|sitemap\\.xml|google.*\\.html).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

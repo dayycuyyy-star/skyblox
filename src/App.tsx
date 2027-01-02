@@ -261,29 +261,42 @@ export default function App() {
         }),
       });
 
-      const data = (await response.json()) as {
-        order?: {
-          invoice: string;
-          createdAt: string;
-          expiresAt: number;
-          subtotal: number;
-          fee: number;
-          total: number;
-          status: OrderRecord['status'];
-          paymentStatus: OrderRecord['paymentStatus'];
-          danaMode: OrderRecord['danaMode'];
-          qrisMode?: OrderRecord['qrisMode'];
-          qrisImageUrl?: string;
-          danaReferenceNo?: string;
-          qrContent?: string | null;
-          paidAt?: string;
-        };
-        qrisMessage?: string | null;
-        error?: string;
-      };
+      const contentType = response.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson
+        ? ((await response.json()) as {
+            order?: {
+              invoice: string;
+              createdAt: string;
+              expiresAt: number;
+              subtotal: number;
+              fee: number;
+              total: number;
+              status: OrderRecord['status'];
+              paymentStatus: OrderRecord['paymentStatus'];
+              danaMode: OrderRecord['danaMode'];
+              qrisMode?: OrderRecord['qrisMode'];
+              qrisImageUrl?: string;
+              danaReferenceNo?: string;
+              qrContent?: string | null;
+              paidAt?: string;
+            };
+            qrisMessage?: string | null;
+            error?: string;
+          })
+        : null;
 
-      if (!response.ok || !data.order) {
-        setValidationError(data.error || 'Gagal membuat pesanan di server. Silakan coba lagi.');
+      if (!response.ok || !data?.order) {
+        if (response.status === 404 && !isJson) {
+          setValidationError(
+            'Endpoint server /api/orders belum aktif (HTTP 404). Pastikan folder api/ dan vercel.json terbaru sudah di-push ke GitHub dan di-redeploy di Vercel.'
+          );
+          return;
+        }
+        setValidationError(
+          data?.error ||
+            `Gagal membuat pesanan di server (HTTP ${response.status}). Silakan coba lagi.`
+        );
         return;
       }
 

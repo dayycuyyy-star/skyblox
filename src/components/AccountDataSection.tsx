@@ -96,25 +96,40 @@ export const AccountDataSection: React.FC<AccountDataSectionProps> = ({
           `/api/roblox/avatar?username=${encodeURIComponent(trimmedUsername)}`,
           { signal: controller.signal }
         );
-        const data = (await res.json()) as {
-          found?: boolean;
-          userId?: number;
-          username?: string;
-          displayName?: string;
-          avatarUrl?: string | null;
-          message?: string;
-        };
+        const contentType = res.headers.get('content-type') || '';
+        const isJson = contentType.includes('application/json');
+        const data = isJson
+          ? ((await res.json()) as {
+              found?: boolean;
+              userId?: number;
+              username?: string;
+              displayName?: string;
+              avatarUrl?: string | null;
+              message?: string;
+            })
+          : null;
 
         if (controller.signal.aborted) return;
 
-        if (res.status === 404 || data.found === false) {
+        if (!isJson) {
+          updateStatus(
+            null,
+            'error',
+            res.status === 404
+              ? 'Endpoint /api/roblox/avatar belum aktif di server (HTTP 404). Pastikan deploy Vercel sudah terbaru.'
+              : `Server mengembalikan respons tidak valid (HTTP ${res.status}). Silakan coba lagi.`
+          );
+          return;
+        }
+
+        if (res.status === 404 || !data || data.found === false) {
           if (res.status === 400) {
-            updateStatus(null, 'invalid', data.message || 'Format username tidak valid.');
+            updateStatus(null, 'invalid', data?.message || 'Format username tidak valid.');
           } else if (res.status >= 500) {
             updateStatus(
               null,
               'error',
-              data.message || 'Gagal menghubungi server Roblox. Silakan coba lagi.'
+              data?.message || 'Gagal menghubungi server Roblox. Silakan coba lagi.'
             );
           } else {
             updateStatus(null, 'not_found', 'not found');
